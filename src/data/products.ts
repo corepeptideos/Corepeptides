@@ -558,9 +558,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Mistura de 4 ésteres de testosterona para reposição e ganho de massa.",
     description:
-      "Hormônio esterificado.",
+      "Durateston (Sustanon) é uma mistura de quatro ésteres de testosterona (propionato, fenilpropionato, isocaproato e decanoato). A testosterona é o hormônio sexual masculino natural, usada para reposição hormonal e como base para ganho e manutenção de massa muscular, com liberação prolongada pelos diferentes ésteres.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
   p({
@@ -571,9 +571,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Testosterona para reposição e ganho de massa muscular.",
     description:
-      "Hormônio esterificado.",
+      "Enantato de testosterona é um éster de testosterona de liberação intermediária, um dos mais usados para reposição hormonal e como base de ciclos. Serve para repor a testosterona natural e apoiar ganho e manutenção de massa muscular, força e recuperação.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
    p({
@@ -584,9 +584,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Testosterona de liberação prolongada para reposição e ganho de massa.",
     description:
-      "Hormônio esterificado.",
+      "Cipionato de testosterona é um éster de testosterona de liberação prolongada, muito usado para reposição hormonal e como base de ciclos. Serve para manter os níveis de testosterona estáveis, apoiando ganho e manutenção de massa muscular, força e disposição.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
   p({
@@ -597,9 +597,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Testosterona de ação rápida para reposição e definição.",
     description:
-      "Hormônio esterificado.",
+      "Propionato de testosterona é um éster de testosterona de ação rápida e curta duração. É usado para reposição hormonal e em fases de definição, quando se quer controle rápido dos níveis de testosterona, apoiando manutenção de massa muscular e força.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
   p({
@@ -610,9 +610,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 185.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para secar e dar dureza e definição ao músculo.",
     description:
-      "Hormônio esterificado.",
+      "Masteron (drostanolona) é um anabolizante derivado do DHT, usado para secar e preservar a massa muscular em fase de definição. Não aromatiza e dá dureza, densidade e definição ao músculo, com efeito antiestrogênico leve.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
   p({
@@ -623,9 +623,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 185.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para recomposição corporal, força e preservação de massa no cutting.",
     description:
-      "Hormônio esterificado.",
+      "Trembolona enantato é um dos anabolizantes mais potentes, usado para recomposição corporal: preserva a massa muscular em déficit calórico, aumenta a força e melhora o aproveitamento dos nutrientes. O éster enantato libera a substância por mais tempo.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
    p({
@@ -636,9 +636,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 185.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para recomposição corporal, força e preservação de massa no cutting.",
     description:
-      "Hormônio esterificado.",
+      "Trembolona acetato é um dos anabolizantes mais potentes, usado para recomposição corporal: preserva a massa muscular em déficit calórico, aumenta a força e melhora o aproveitamento dos nutrientes. O éster acetato tem ação mais rápida que o enantato.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
      p({
@@ -649,9 +649,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Nandrolona de ação mais rápida para massa, força e alívio articular.",
     description:
-      "Hormônio esterificado.",
+      "NPP (fenilpropionato de nandrolona) é a versão de ação mais rápida da nandrolona, usada para ganho de massa muscular, força e recuperação, com menos retenção de líquido que a deca tradicional. Também é conhecida pelo alívio de dores articulares.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
      p({
@@ -662,9 +662,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para massa, força e recuperação, com alívio articular.",
     description:
-      "Hormônio esterificado.",
+      "Nandrolona decanoato (Deca) é um anabolizante injetável de ação prolongada, usado para ganho de massa muscular, força e recuperação. É conhecido também pelo alívio de dores articulares e pela recuperação de tecidos.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
       p({
@@ -675,9 +675,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho lento e limpo de massa no bulking.",
     description:
-      "Hormônio esterificado.",
+      "Boldenona é um anabolizante injetável de ação prolongada, usado para ganho de massa muscular lento e mais limpo no bulking, com pouca retenção de líquido. Também aumenta a produção de glóbulos vermelhos e o apetite.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
      p({
@@ -688,9 +688,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 300.00,
     wholesalePrice: 120.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho limpo e definição, preservando a massa muscular.",
     description:
-      "Hormônio esterificado.",
+      "Primobolan injetável (metenolona) é um anabolizante suave, usado para ganho de massa muscular limpo e para preservar o músculo em fase de definição. Não aromatiza, retém pouca água e é conhecido pelo aspecto seco e definido.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
    p({
@@ -701,9 +701,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 185.00,
     wholesalePrice: 100.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para massa magra seca, força e definição, sem retenção.",
     description:
-      "Hormônio esterificado.",
+      "Dihidro-boldenona (DHB) é um derivado da boldenona usado para ganho de massa muscular magra e força, com ganhos secos e densos. Não se converte em estrogênio, por isso retém pouca água e dá um aspecto mais definido.",
     specs: { form: "Solução injetável", purity: "> 99%" },
   }),
   p({
@@ -714,9 +714,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho rápido de massa e força.",
     description:
-      "Hormônio esterificado.",
+      "Hemogenin (oximetolona) é um anabolizante oral potente, usado para ganho rápido de massa muscular e força. É conhecido pelo aumento de força em curto prazo e pelo estímulo à produção de glóbulos vermelhos.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
    p({
@@ -727,9 +727,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho rápido de massa e força.",
     description:
-      "Hormônio esterificado.",
+      "Hemogenin (oximetolona) é um anabolizante oral potente, usado para ganho rápido de massa muscular e força. É conhecido pelo aumento de força em curto prazo e pelo estímulo à produção de glóbulos vermelhos.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -740,9 +740,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para definição, dureza e vascularização no cutting.",
     description:
-      "Hormônio esterificado.",
+      "Stanozolol (Winstrol) é um anabolizante usado para definição: preserva a massa muscular em déficit calórico e dá dureza, definição e vascularização ao músculo, com pouca retenção de água.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -753,9 +753,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho rápido de massa e força no início do ciclo.",
     description:
-      "Hormônio esterificado.",
+      "Dianabol (metandrostenolona) é um anabolizante oral usado para ganho rápido de massa muscular e força, geralmente no início do ciclo. Aumenta a síntese de proteína e a recuperação, com ganho de volume.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
     p({
@@ -766,9 +766,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para massa magra, força e definição, sem retenção.",
     description:
-      "Hormônio esterificado.",
+      "Oxandrolona (Anavar) é um anabolizante oral suave, usado para ganho de massa muscular magra, força e definição, com pouca retenção de água. É muito usada para preservar o músculo em fase de cutting.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
     p({
@@ -779,9 +779,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 145.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para massa magra, força e definição, sem retenção.",
     description:
-      "Hormônio esterificado.",
+      "Oxandrolona (Anavar) é um anabolizante oral suave, usado para ganho de massa muscular magra, força e definição, com pouca retenção de água. É muito usada para preservar o músculo em fase de cutting.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -792,9 +792,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 300.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para massa magra, força e definição, sem retenção.",
     description:
-      "Hormônio esterificado.",
+      "Oxandrolona (Anavar) é um anabolizante oral suave, usado para ganho de massa muscular magra, força e definição, com pouca retenção de água. É muito usada para preservar o músculo em fase de cutting.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -805,9 +805,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 300.00,
     wholesalePrice: 120.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para ganho limpo e definição, preservando a massa muscular.",
     description:
-      "Hormônio esterificado.",
+      "Primobolan oral (metenolona) é a versão em comprimido do Primobolan, usada para ganho de massa muscular limpo e para preservar o músculo em fase de definição. É suave, não aromatiza e retém pouca água.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -818,9 +818,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 175.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Testosterona oral para reposição hormonal.",
     description:
-      "Hormônio esterificado.",
+      "Testo Oral é a testosterona em comprimido, usada para reposição hormonal. Serve para repor a testosterona natural, apoiando manutenção de massa muscular, força, disposição e libido.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -831,9 +831,9 @@ export const products: Product[] = [
     categoryId: "massa-muscular",
     price: 220.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Estimula GH e IGF-1 para massa magra, recuperação e sono.",
     description:
-      "Hormônio esterificado.",
+      "MK677 (ibutamoren) é um secretagogo do hormônio do crescimento: estimula a liberação natural de GH e IGF-1. É usado para ganho de massa muscular magra, recuperação muscular, melhora do sono e aumento do apetite.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
    p({
@@ -844,9 +844,9 @@ export const products: Product[] = [
     categoryId: "desejo-hormonios-apoio",
     price: 110.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Inibidor de aromatase para controlar o estrogênio.",
     description:
-      "Hormônio esterificado.",
+      "Anastrozol é um inibidor da aromatase: reduz a conversão de testosterona em estrogênio. É usado para controlar o estradiol, prevenindo retenção de líquido e ginecomastia.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -857,9 +857,9 @@ export const products: Product[] = [
     categoryId: "desejo-hormonios-apoio",
     price: 100.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Bloqueia o estrogênio e ajuda na recuperação hormonal.",
     description:
-      "Hormônio esterificado.",
+      "Tamoxifeno é um modulador seletivo do receptor de estrogênio (SERM): bloqueia a ação do estrogênio no tecido mamário, ajudando a prevenir e tratar a ginecomastia, e estimula a recuperação da produção natural de testosterona após o ciclo.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -870,9 +870,9 @@ export const products: Product[] = [
     categoryId: "emagrecedores",
     price: 150.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Acelera o metabolismo e a queima de gordura.",
     description:
-      "Hormônio esterificado.",
+      "T3 e T4 são os hormônios da tireoide, usados para acelerar o metabolismo e aumentar a lipólise (queima de gordura). São usados em fase de definição para ajudar na perda de gordura e na definição muscular.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -883,9 +883,9 @@ export const products: Product[] = [
     categoryId: "foco-bem-estar",
     price: 140.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para foco, atenção e concentração.",
     description:
-      "Hormônio esterificado.",
+      "Ritalina (metilfenidato) é um estimulante do sistema nervoso central usado no tratamento de TDAH e narcolepsia. Melhora o foco, a atenção e a concentração, além de reduzir a sonolência diurna excessiva.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -896,9 +896,9 @@ export const products: Product[] = [
     categoryId: "pele-cabelo-envelhecimento",
     price: 230.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Para tratamento de acne grave e saúde da pele.",
     description:
-      "Hormônio esterificado.",
+      "Roacutan (isotretinoína) é usado no tratamento de acne grave e resistente. Age reduzindo a produção de oleosidade da pele e a inflamação das glândulas sebáceas.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -909,9 +909,9 @@ export const products: Product[] = [
     categoryId: "desejo-hormonios-apoio",
     price: 200.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Controla a prolactina e ajuda na libido.",
     description:
-      "Hormônio esterificado.",
+      "Cabergolina é um agonista da dopamina usado para controlar a prolactina. É usada quando a prolactina está alta, ajudando na libido e na função sexual, e no manejo de efeitos de compostos que elevam a prolactina.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
   p({
@@ -922,9 +922,9 @@ export const products: Product[] = [
     categoryId: "emagrecedores",
     price: 130.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Termogênico para acelerar o metabolismo e a queima de gordura.",
     description:
-      "Hormônio esterificado.",
+      "Clembuterol é um broncodilatador com efeito termogênico, usado para acelerar o metabolismo e a queima de gordura em fase de definição. Também ajuda a preservar a massa muscular durante o emagrecimento.",
     specs: { form: "Líquido", purity: "> 99%" },
   }),
   p({
@@ -935,9 +935,9 @@ export const products: Product[] = [
     categoryId: "emagrecedores",
     price: 170.00,
     wholesalePrice: 70.00,
-    summary: "Hormônio esterificado.",
+    summary: "Termogênico para acelerar o metabolismo e a queima de gordura.",
     description:
-      "Hormônio esterificado.",
+      "Clembuterol é um broncodilatador com efeito termogênico, usado para acelerar o metabolismo e a queima de gordura em fase de definição. Também ajuda a preservar a massa muscular durante o emagrecimento.",
     specs: { form: "Comprimido", purity: "> 99%" },
   }),
 
