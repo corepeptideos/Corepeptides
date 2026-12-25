@@ -9,7 +9,7 @@ import {
   whatsappSuffix,
 } from "./vizzo";
 
-const SECRET = "whsec_0123456789abcdef0123456789abcdef0123456789abcdef";
+const SECRET = "segredo-falso-so-para-testes-hmac";
 
 function sign(t: number, rawBody: string, secret: string): string {
   const v1 = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
