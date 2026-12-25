@@ -674,13 +674,25 @@ export type Database = {
         }
         Returns: string
       }
+      audit_order_payment: { Args: { p_action: string; p_order_id: string }; Returns: undefined }
       create_order: { Args: { p_order: Json }; Returns: Json }
       create_sale: { Args: { p_sale: Json }; Returns: string }
       delete_commission_payout: { Args: { p_payout_id: string }; Returns: undefined }
       delete_influencer: { Args: { p_influencer_id: string }; Returns: undefined }
+      delete_order: { Args: { p_order_id: string }; Returns: boolean }
       delete_sale: { Args: { p_sale_id: string }; Returns: undefined }
       delete_sale_payment: { Args: { p_payment_id: string }; Returns: undefined }
-      get_order_status: { Args: { p_code: string }; Returns: Json }
+      get_order_status: { Args: { p_code: string; p_whatsapp_suffix: string }; Returns: Json }
+      get_orders_by_whatsapp: {
+        Args: { p_whatsapp: string }
+        Returns: {
+          code: string
+          created_at: string
+          fulfillment_status: string
+          payment_status: string
+          total_amount: number
+        }[]
+      }
       reopen_sale: { Args: { p_sale_id: string }; Returns: undefined }
       update_commission_payout: {
         Args: { p_method?: string; p_note?: string; p_paid_at?: string; p_payout_id: string }

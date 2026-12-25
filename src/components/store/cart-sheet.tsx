@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { STORE } from "@/config/store";
 import { useCart } from "@/hooks/use-cart";
 import { formatBRL } from "@/lib/cart";
 import { CartLines } from "./cart-lines";
@@ -35,11 +36,21 @@ export function CartSheet() {
               <CartLines onNavigate={close} />
             </div>
             <div className="space-y-3 border-t bg-surface px-5 py-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Total</span>
-                <span className="text-xl font-extrabold text-primary">{formatBRL(subtotal)}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">Frete e prazo combinados no atendimento.</p>
+              <dl className="space-y-1.5 text-sm">
+                <div className="flex items-center justify-between">
+                  <dt className="text-muted-foreground">Produtos</dt>
+                  <dd className="font-semibold tabular-nums">{formatBRL(subtotal)}</dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-muted-foreground">Frete</dt>
+                  <dd className="font-semibold tabular-nums">{formatBRL(STORE.freightFixed)}</dd>
+                </div>
+                <div className="flex items-center justify-between border-t pt-2">
+                  <dt className="font-semibold text-primary">Total</dt>
+                  <dd className="text-xl font-extrabold text-primary">{formatBRL(subtotal + STORE.freightFixed)}</dd>
+                </div>
+              </dl>
+              <p className="text-[11px] text-muted-foreground">Frete fixo de {formatBRL(STORE.freightFixed)} por pedido.</p>
               <Button asChild variant="brand" size="xl" className="w-full" onClick={close}>
                 <Link to="/checkout">Finalizar compra</Link>
               </Button>

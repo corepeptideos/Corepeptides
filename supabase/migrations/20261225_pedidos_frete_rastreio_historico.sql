@@ -122,6 +122,14 @@ as $$
     'tracking_code', o.tracking_code
   )
   from public.orders o
-  where o.code = upper(trim(p_code))
+  where o.code = replace(
+    translate(
+      upper(trim(p_code)),
+      '_' || chr(8211) || chr(8212) || chr(8208) || chr(8722),
+      '-----'
+    ),
+    ' ',
+    ''
+  )
   limit 1;
 $$;

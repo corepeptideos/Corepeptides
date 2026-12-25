@@ -1,6 +1,7 @@
 import { Calculator, MessageCircle, PackageSearch, Users } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,15 +145,21 @@ function SupportPage() {
   );
 }
 
-/** Aba "Consultar pedido": digita o código e abre a página de consulta que já existe (/pedido). */
+/** Aba "Consultar pedido": digita o código e os últimos 4 dígitos do
+    WhatsApp e abre a página de consulta que já existe (/pedido). O
+    sufixo é confirmado lá, na tela de acompanhamento — não vai na URL. */
 function OrderLookupSection() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
+  const [suffix, setSuffix] = useState("");
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const normalized = normalizeOrderCode(code);
-    if (!normalized) return;
+    if (!normalized) return void toast.error("Digite o número do pedido.");
+    if (suffix.replace(/\D/g, "").length !== 4) {
+      return void toast.error("Digite os últimos 4 dígitos do WhatsApp usado no pedido.");
+    }
     void navigate({ to: "/pedido", search: { codigo: normalized } });
   }
 
@@ -161,8 +168,9 @@ function OrderLookupSection() {
       <SectionHeading eyebrow="Seu pedido" title="Consultar pedido" />
       <div className="rounded-2xl border bg-card p-6 shadow-card">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Digite o número do pedido (é o que apareceu na tela de confirmação) e veja se o pagamento foi
-          confirmado, se já foi embalado e, quando for enviado, o código de rastreio.
+          Digite o número do pedido (é o que apareceu na tela de confirmação) e os últimos 4 dígitos do
+          WhatsApp usado no pedido, e veja se o pagamento foi confirmado, se já foi embalado e, quando for
+          enviado, o código de rastreio.
         </p>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="space-y-1.5">
@@ -183,6 +191,22 @@ function OrderLookupSection() {
                 <PackageSearch /> Consultar
               </Button>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="support-whatsapp-suffix">Últimos 4 dígitos do WhatsApp</Label>
+            <Input
+              id="support-whatsapp-suffix"
+              value={suffix}
+              onChange={(e) => setSuffix(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder="1234"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              className="font-mono"
+            />
+            <p className="text-xs text-muted-foreground">
+              Você confirma esses dígitos na tela de acompanhamento, para provar que o pedido é seu.
+            </p>
           </div>
         </form>
       </div>

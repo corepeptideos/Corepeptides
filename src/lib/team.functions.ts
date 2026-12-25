@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SITE_ORIGIN = "https://corepeptides.vercel.app";
+const SITE_ORIGIN = "https://corepeptides.netlify.app";
 
 const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().email("E-mail inválido").max(254),

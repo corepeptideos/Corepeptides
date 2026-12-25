@@ -212,7 +212,11 @@ function PackingList({ profile }: { profile: StaffProfile }) {
   });
 
   const confirmPayment = useMutation({
-    mutationFn: (row: PackingRow) => confirmOrderPayment(row.id),
+    mutationFn: (row: PackingRow) =>
+      confirmOrderPayment(row.id, {
+        id: profile.id,
+        name: profile.full_name ?? profile.email ?? "Equipe",
+      }),
     onMutate: (row) => setBusyId(row.id),
     onSettled: () => {
       setBusyId(null);

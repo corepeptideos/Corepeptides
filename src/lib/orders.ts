@@ -10,9 +10,9 @@ import type { Tables } from "@/integrations/supabase/types";
  * entrar, o webhook marca como pago sozinho.
  *
  * O total do pedido já inclui o frete fixo (STORE.freightFixed), somado
- * no servidor pela função create_order. Quem marca o pedido como
- * embalado/enviado ou salva o código de rastreio fica registrado
- * (updated_by / updated_by_name / updated_at).
+ * no servidor pela função create_order. Quem confirma o pagamento,
+ * marca o pedido como embalado/enviado ou salva o código de rastreio
+ * fica registrado (updated_by / updated_by_name / updated_at).
  */
 
 export type Order = Tables<"orders">;
@@ -32,6 +32,8 @@ export type OrderPaymentStatus = "aguardando_pagamento" | "pago";
 export type OrderInput = {
   customer_name: string;
   customer_whatsapp: string;
+  customer_email: string;
+  customer_cpf: string;
   cep: string;
   endereco: string;
   cidade: string;
@@ -66,6 +68,8 @@ export async function createOrder(input: OrderInput): Promise<{ id: string; code
     p_order: {
       customer_name: input.customer_name,
       customer_whatsapp: input.customer_whatsapp,
+      customer_email: input.customer_email,
+      customer_cpf: input.customer_cpf,
       cep: input.cep,
       endereco: input.endereco,
       cidade: input.cidade,
@@ -79,8 +83,11 @@ export async function createOrder(input: OrderInput): Promise<{ id: string; code
   return result;
 }
 
-/** Status público de um pedido, para o cliente acompanhar (sem login). */
-export async function fetchOrderStatus(code: string): Promise<{
+/** Status público de um pedido, para o cliente acompanhar (sem login).
+ * Além do código, exige os últimos 4 dígitos do WhatsApp do cliente
+ * (p_whatsapp_suffix), para o código sozinho não bastar para ver o
+ * valor e o rastreio de qualquer pedido. */
+export async function fetchOrderStatus(code: string, whatsappSuffix?: string): Promise<{
   code: string;
   payment_status: string;
   fulfillment_status: string;
@@ -88,7 +95,10 @@ export async function fetchOrderStatus(code: string): Promise<{
   created_at: string;
   tracking_code: string | null;
 } | null> {
-  const { data, error } = await supabase.rpc("get_order_status", { p_code: code });
+  const { data, error } = await supabase.rpc("get_order_status", {
+    p_code: code,
+    p_whatsapp_suffix: whatsappSuffix ?? "",
+  });
   if (error) throw error;
   return (data as {
     code: string;
@@ -111,12 +121,52 @@ export async function fetchPackingOrders(): Promise<Order[]> {
   return data ?? [];
 }
 
-/** Marca o pagamento de um pedido do site como confirmado (manual). */
-export async function confirmOrderPayment(orderId: string): Promise<void> {
+/** Pedido listado na busca por WhatsApp: só código, status, total e data. */
+export type WhatsappOrderRow = {
+  code: string;
+  payment_status: string;
+  fulfillment_status: string;
+  total_amount: number;
+  created_at: string;
+};
+
+/** Lista os pedidos de um WhatsApp (só código, status, total e data). */
+export async function fetchOrdersByWhatsapp(whatsapp: string): Promise<WhatsappOrderRow[]> {
+  const { data, error } = await supabase.rpc("get_orders_by_whatsapp", {
+    p_whatsapp: whatsapp,
+  });
+  if (error) throw error;
+  return (data as WhatsappOrderRow[] | null) ?? [];
+}
+
+/** Marca o pagamento de um pedido do site como confirmado (manual).
+ * Registra quem confirmou, com data e hora, e grava uma linha de
+ * auditoria (RPC audit_order_payment). Se a auditoria falhar, a
+ * confirmação não é bloqueada — só registra o aviso no console. */
+export async function confirmOrderPayment(orderId: string, by?: UpdatedBy): Promise<void> {
+  const now = new Date().toISOString();
   const { error } = await supabase
     .from("orders")
-    .update({ payment_status: "pago" })
+    .update({
+      payment_status: "pago",
+      ...(by ? { updated_by: by.id, updated_by_name: by.name, updated_at: now } : {}),
+    })
     .eq("id", orderId);
+  if (error) throw error;
+  try {
+    const { error: auditError } = await supabase.rpc("audit_order_payment", {
+      p_order_id: orderId,
+      p_action: "payment_confirmed",
+    });
+    if (auditError) throw auditError;
+  } catch (e) {
+    console.warn("Não foi possível registrar a auditoria da confirmação de pagamento:", e);
+  }
+}
+
+/** Exclui um pedido do site (RPC delete_order, só para a equipe ativa). */
+export async function deleteOrder(orderId: string): Promise<void> {
+  const { error } = await supabase.rpc("delete_order", { p_order_id: orderId });
   if (error) throw error;
 }
 

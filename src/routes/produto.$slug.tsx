@@ -14,7 +14,7 @@ import { getCategory } from "@/data/categories";
 import { useCart } from "@/hooks/use-cart";
 import { formatBRL } from "@/lib/cart";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
-import { PRIMARY_SELLER } from "@/config/store";
+import { PRIMARY_SELLER, STORE } from "@/config/store";
 
 export const Route = createFileRoute("/produto/$slug")({
   loader: ({ params }) => {
@@ -141,7 +141,7 @@ const specs: { label: string; value: string }[] = [
             <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground">min 10un</p>
             <p className="text-xl font-bold text-primary">{formatBRL(product.wholesalePrice)}</p>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Frete e prazo combinados no atendimento.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Frete fixo de {formatBRL(STORE.freightFixed)} por pedido.</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <QuantityStepper value={qty} onChange={(v) => setQty(Math.max(1, v))} size="lg" label="Quantidade" />

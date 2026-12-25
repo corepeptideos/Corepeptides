@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Check, Copy, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,17 +24,91 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+/** CPF: 11 dígitos com os dois dígitos verificadores conferidos. */
+function isValidCpf(raw: string): boolean {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(digits)) return false;
+  const check = (upto: number, factor: number): number => {
+    let sum = 0;
+    for (let i = 0; i < upto; i++) sum += Number(digits[i]) * (factor - i);
+    const rest = (sum * 10) % 11;
+    return rest === 10 ? 0 : rest;
+  };
+  return check(9, 10) === Number(digits[9]) && check(10, 11) === Number(digits[10]);
+}
+
+const MY_ORDERS_KEY = "corepeptides:meus-pedidos";
+
+/** Guarda o código do pedido no aparelho, para o cliente não perder
+ * o acompanhamento se fechar a aba. Lista dos últimos 10, sem duplicar. */
+function saveOrderCode(code: string) {
+  try {
+    const raw = localStorage.getItem(MY_ORDERS_KEY);
+    const list: string[] = raw ? (JSON.parse(raw) as string[]) : [];
+    const next = [code, ...list.filter((c) => c !== code)].slice(0, 10);
+    localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(next));
+  } catch {
+    // Sem armazenamento local: o código continua na tela de confirmação.
+  }
+}
+
 function CheckoutPage() {
   const { items, itemCount, subtotal, clear } = useCart();
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
   const [cep, setCep] = useState("");
+  const [cepStatus, setCepStatus] = useState<"idle" | "loading" | "not-found">("idle");
+  const cepRequestId = useRef(0);
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [done, setDone] = useState<{ code: string; total: number } | null>(null);
+
+  /** Busca o endereço na ViaCEP quando o CEP completa 8 dígitos.
+   * Se o CEP não existir ou a consulta falhar, não apaga nada do que
+   * o cliente digitou — só avisa. Nunca bloqueia o envio do pedido. */
+  async function lookupCep(digits: string) {
+    const requestId = ++cepRequestId.current;
+    setCepStatus("loading");
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+      if (!res.ok) throw new Error("ViaCEP indisponível");
+      const data = (await res.json()) as {
+        erro?: boolean;
+        logradouro?: string;
+        localidade?: string;
+        uf?: string;
+      };
+      if (requestId !== cepRequestId.current) return;
+      if (data?.erro) {
+        setCepStatus("not-found");
+        return;
+      }
+      if (data?.logradouro) setAddress(data.logradouro);
+      if (data?.localidade) setCity(data.localidade);
+      if (data?.uf) setState(String(data.uf).toUpperCase());
+      setCepStatus("idle");
+    } catch {
+      if (requestId !== cepRequestId.current) return;
+      setCepStatus("not-found");
+    }
+  }
+
+  function handleCepChange(value: string) {
+    setCep(value);
+    const digits = value.replace(/\D/g, "");
+    if (digits.length === 8) void lookupCep(digits);
+    else if (cepStatus !== "idle") setCepStatus("idle");
+  }
 
   async function copyPixKey() {
     try {
@@ -56,6 +130,8 @@ function CheckoutPage() {
     event.preventDefault();
     if (name.trim().length < 2) return void toast.error("Informe seu nome completo.");
     if (whatsapp.replace(/\D/g, "").length < 8) return void toast.error("Informe um WhatsApp válido.");
+    if (!isValidEmail(email.trim())) return void toast.error("Informe um e-mail válido.");
+    if (!isValidCpf(cpf)) return void toast.error("Informe um CPF válido.");
     if (cep.replace(/\D/g, "").length !== 8) return void toast.error("Informe um CEP válido.");
     if (address.trim().length < 5) return void toast.error("Informe o endereço de entrega (rua e número).");
     if (city.trim().length < 2) return void toast.error("Informe a cidade.");
@@ -74,6 +150,8 @@ function CheckoutPage() {
       const order = await createOrder({
         customer_name: name.trim(),
         customer_whatsapp: whatsapp.trim(),
+        customer_email: email.trim(),
+        customer_cpf: cpf.replace(/\D/g, ""),
         cep: cep.trim(),
         endereco: address.trim(),
         cidade: city.trim(),
@@ -81,6 +159,7 @@ function CheckoutPage() {
         items: snapshot,
       });
       clear();
+      saveOrderCode(order.code);
       setDone({ code: order.code, total: order.total });
     } catch (e) {
       toast.error(errorMessage(e));
@@ -160,6 +239,15 @@ function CheckoutPage() {
                       <Input id="checkout-whatsapp" inputMode="tel" value={whatsapp} maxLength={30} onChange={(e) => setWhatsapp(e.target.value)} placeholder="(37) 99999-0000" />
                       <p className="text-xs text-muted-foreground">É por ele que a gente confirma o pedido e combina a entrega.</p>
                     </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="checkout-email">E-mail</Label>
+                      <Input id="checkout-email" type="email" inputMode="email" value={email} maxLength={120} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
+                      <p className="text-xs text-muted-foreground">Para receber a confirmação e acompanhar o pedido.</p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="checkout-cpf">CPF</Label>
+                      <Input id="checkout-cpf" inputMode="numeric" value={cpf} maxLength={14} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" />
+                    </div>
                   </div>
                 </div>
 
@@ -169,7 +257,15 @@ function CheckoutPage() {
                     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
                       <div className="space-y-1.5">
                         <Label htmlFor="checkout-cep">CEP</Label>
-                        <Input id="checkout-cep" inputMode="numeric" value={cep} maxLength={9} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" />
+                        <Input id="checkout-cep" inputMode="numeric" value={cep} maxLength={9} onChange={(e) => handleCepChange(e.target.value)} placeholder="00000-000" />
+                        {cepStatus === "loading" && (
+                          <p className="text-xs text-muted-foreground">Buscando endereço…</p>
+                        )}
+                        {cepStatus === "not-found" && (
+                          <p className="text-xs text-muted-foreground">
+                            CEP não encontrado — confira o número ou digite o endereço manualmente.
+                          </p>
+                        )}
                       </div>
                       <div className="space-y-1.5">
                         <Label htmlFor="checkout-state">Estado (UF)</Label>

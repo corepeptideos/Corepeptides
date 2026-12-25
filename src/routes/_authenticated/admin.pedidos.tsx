@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PackageCheck, Send } from "lucide-react";
+import { PackageCheck, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell, EmptyState, Panel, StatCard } from "@/components/admin/admin-shell";
 import { PaymentBadge } from "@/components/admin/payment-badge";
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { formatBRL, formatDate, formatDateTime } from "@/lib/format";
 import {
   confirmOrderPayment,
+  deleteOrder,
   fetchPackingOrders,
   setOrderFulfillmentStatus,
   setOrderTrackingCode,
@@ -105,7 +106,7 @@ function OrdersList({ profile }: { profile: StaffProfile }) {
   });
 
   const confirmPayment = useMutation({
-    mutationFn: (orderId: string) => confirmOrderPayment(orderId),
+    mutationFn: (orderId: string) => confirmOrderPayment(orderId, staffName(profile)),
     onMutate: (orderId) => setBusyId(orderId),
     onSettled: () => {
       setBusyId(null);
@@ -113,6 +114,17 @@ function OrdersList({ profile }: { profile: StaffProfile }) {
     },
     onSuccess: () => toast.success("Pagamento confirmado. O pedido entrou na fila de embalagem."),
     onError: () => toast.error("Não foi possível confirmar o pagamento. Tente novamente."),
+  });
+
+  const removeOrder = useMutation({
+    mutationFn: (orderId: string) => deleteOrder(orderId),
+    onMutate: (orderId) => setBusyId(orderId),
+    onSettled: () => {
+      setBusyId(null);
+      queryClient.invalidateQueries({ queryKey: ["packing-orders"] });
+    },
+    onSuccess: () => toast.success("Pedido excluído."),
+    onError: () => toast.error("Não foi possível excluir o pedido. Tente novamente."),
   });
 
   const saveTracking = useMutation({
@@ -213,6 +225,7 @@ function OrdersList({ profile }: { profile: StaffProfile }) {
                 onMark={(status) => mark.mutate({ orderId: order.id, status })}
                 onConfirmPayment={() => confirmPayment.mutate(order.id)}
                 onSaveTracking={(code) => saveTracking.mutate({ orderId: order.id, code })}
+                onDelete={() => removeOrder.mutate(order.id)}
               />
             ))}
           </ul>
@@ -236,6 +249,7 @@ function OrderCard({
   onMark,
   onConfirmPayment,
   onSaveTracking,
+  onDelete,
 }: {
   order: Order;
   expanded: boolean;
@@ -244,6 +258,7 @@ function OrderCard({
   onMark: (status: FulfillmentStatus) => void;
   onConfirmPayment: () => void;
   onSaveTracking: (code: string) => void;
+  onDelete: () => void;
 }) {
   const status = (order.fulfillment_status ?? "a_embalar") as FulfillmentStatus;
   const items = (Array.isArray(order.items) ? (order.items as OrderItem[]) : []).map((i) => ({
@@ -344,6 +359,18 @@ function OrderCard({
                 Voltar para a embalar
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm("Tem certeza? Essa ação não pode ser desfeita.")) onDelete();
+              }}
+            >
+              <Trash2 /> Excluir
+            </Button>
           </div>
         </div>
       )}

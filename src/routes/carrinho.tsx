@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CartLines } from "@/components/store/cart-lines";
 import { PageHeader } from "@/components/store/page-header";
 import { ResearchNotice } from "@/components/store/research-notice";
+import { STORE } from "@/config/store";
 import { useCart } from "@/hooks/use-cart";
 import { formatBRL } from "@/lib/cart";
 
@@ -61,12 +62,16 @@ function CartPage() {
                     <dd className="font-semibold">{itemCount}</dd>
                   </div>
                   <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Produtos</dt>
+                    <dd className="font-semibold tabular-nums">{formatBRL(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between">
                     <dt className="text-muted-foreground">Frete</dt>
-                    <dd className="text-xs text-muted-foreground">Combinado no atendimento</dd>
+                    <dd className="font-semibold tabular-nums">{formatBRL(STORE.freightFixed)}</dd>
                   </div>
                   <div className="flex items-center justify-between border-t pt-3">
                     <dt className="font-semibold text-primary">Total</dt>
-                    <dd className="text-2xl font-extrabold text-primary">{formatBRL(subtotal)}</dd>
+                    <dd className="text-2xl font-extrabold text-primary">{formatBRL(subtotal + STORE.freightFixed)}</dd>
                   </div>
                 </dl>
                 <Button asChild variant="brand" size="xl" className="w-full">

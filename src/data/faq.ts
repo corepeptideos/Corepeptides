@@ -16,7 +16,7 @@ export const faq: FaqItem[] = [
   {
     question: "Vocês enviam para todo o Brasil?",
     answer:
-      "Sim. O valor do frete e o prazo de entrega são informados pelo atendimento no WhatsApp, de acordo com o CEP de destino.",
+      "Sim. O frete é fixo de R$ 50,00 por pedido. O prazo de entrega é informado pelo atendimento no WhatsApp, de acordo com o CEP de destino.",
   },
   {
     question: "Quais formas de pagamento são aceitas?",

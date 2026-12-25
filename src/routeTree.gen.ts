@@ -19,9 +19,12 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as InformacoesFarmacologicasRouteImport } from './routes/informacoes-farmacologicas'
 import { Route as PedidoRouteImport } from './routes/pedido'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as QualidadeRouteImport } from './routes/qualidade'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as SuporteRouteImport } from './routes/suporte'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as TrocaRouteImport } from './routes/troca'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDefinirSenhaRouteImport } from './routes/admin.definir-senha'
 import { Route as ProdutoSlugRouteImport } from './routes/produto.$slug'
@@ -86,6 +89,11 @@ const PedidoRoute = PedidoRouteImport.update({
   path: '/pedido',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QualidadeRoute = QualidadeRouteImport.update({
   id: '/qualidade',
   path: '/qualidade',
@@ -99,6 +107,16 @@ const SobreRoute = SobreRouteImport.update({
 const SuporteRoute = SuporteRouteImport.update({
   id: '/suporte',
   path: '/suporte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrocaRoute = TrocaRouteImport.update({
+  id: '/troca',
+  path: '/troca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -186,9 +204,12 @@ export interface FileRoutesByFullPath {
   '/feedback': typeof FeedbackRoute
   '/informacoes-farmacologicas': typeof InformacoesFarmacologicasRoute
   '/pedido': typeof PedidoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/qualidade': typeof QualidadeRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
+  '/troca': typeof TrocaRoute
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -213,9 +234,12 @@ export interface FileRoutesByTo {
   '/feedback': typeof FeedbackRoute
   '/informacoes-farmacologicas': typeof InformacoesFarmacologicasRoute
   '/pedido': typeof PedidoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/qualidade': typeof QualidadeRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
+  '/troca': typeof TrocaRoute
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/admin': typeof AdminIndexRoute
@@ -242,9 +266,12 @@ export interface FileRoutesById {
   '/feedback': typeof FeedbackRoute
   '/informacoes-farmacologicas': typeof InformacoesFarmacologicasRoute
   '/pedido': typeof PedidoRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/qualidade': typeof QualidadeRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
+  '/termos': typeof TermosRoute
+  '/troca': typeof TrocaRoute
   '/admin/definir-senha': typeof AdminDefinirSenhaRoute
   '/produto/$slug': typeof ProdutoSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -271,9 +298,12 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/informacoes-farmacologicas'
     | '/pedido'
+    | '/privacidade'
     | '/qualidade'
     | '/sobre'
     | '/suporte'
+    | '/termos'
+    | '/troca'
     | '/admin/definir-senha'
     | '/produto/$slug'
     | '/admin/'
@@ -298,9 +328,12 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/informacoes-farmacologicas'
     | '/pedido'
+    | '/privacidade'
     | '/qualidade'
     | '/sobre'
     | '/suporte'
+    | '/termos'
+    | '/troca'
     | '/admin/definir-senha'
     | '/produto/$slug'
     | '/admin'
@@ -326,9 +359,12 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/informacoes-farmacologicas'
     | '/pedido'
+    | '/privacidade'
     | '/qualidade'
     | '/sobre'
     | '/suporte'
+    | '/termos'
+    | '/troca'
     | '/admin/definir-senha'
     | '/produto/$slug'
     | '/admin/'
@@ -355,9 +391,12 @@ export interface RootRouteChildren {
   FeedbackRoute: typeof FeedbackRoute
   InformacoesFarmacologicasRoute: typeof InformacoesFarmacologicasRoute
   PedidoRoute: typeof PedidoRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   QualidadeRoute: typeof QualidadeRoute
   SobreRoute: typeof SobreRoute
   SuporteRoute: typeof SuporteRoute
+  TermosRoute: typeof TermosRoute
+  TrocaRoute: typeof TrocaRoute
   AdminDefinirSenhaRoute: typeof AdminDefinirSenhaRoute
   ProdutoSlugRoute: typeof ProdutoSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -435,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PedidoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qualidade': {
       id: '/qualidade'
       path: '/qualidade'
@@ -454,6 +500,20 @@ declare module '@tanstack/react-router' {
       path: '/suporte'
       fullPath: '/suporte'
       preLoaderRoute: typeof SuporteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/troca': {
+      id: '/troca'
+      path: '/troca'
+      fullPath: '/troca'
+      preLoaderRoute: typeof TrocaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -591,9 +651,12 @@ const rootRouteChildren: RootRouteChildren = {
   FeedbackRoute: FeedbackRoute,
   InformacoesFarmacologicasRoute: InformacoesFarmacologicasRoute,
   PedidoRoute: PedidoRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   QualidadeRoute: QualidadeRoute,
   SobreRoute: SobreRoute,
   SuporteRoute: SuporteRoute,
+  TermosRoute: TermosRoute,
+  TrocaRoute: TrocaRoute,
   AdminDefinirSenhaRoute: AdminDefinirSenhaRoute,
   ProdutoSlugRoute: ProdutoSlugRoute,
   AdminIndexRoute: AdminIndexRoute,

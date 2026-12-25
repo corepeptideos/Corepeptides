@@ -5,7 +5,7 @@ import { WhatsAppIcon } from "./whatsapp-icon";
 export function CommercialInfo() {
   const facts = [
     { icon: ShoppingBag, title: "Pedido pelo site", text: "Finalize a compra no site e pague com Pix." },
-    { icon: Truck, title: "Envio nacional", text: "Frete e prazo calculados pelo CEP no atendimento." },
+    { icon: Truck, title: "Envio nacional", text: "Frete fixo de R$ 50,00 por pedido. O prazo de entrega é informado no atendimento." },
     { icon: CreditCard, title: "Pagamento", text: "Pix direto no checkout do site." },
     { icon: Clock, title: "Horário", text: STORE.hours },
   ];

@@ -14,7 +14,7 @@
 export type SiteSearchResult = {
   title: string;
   description: string;
-  to: "/" | "/sobre" | "/feedback" | "/suporte" | "/pedido" | "/carrinho" | "/checkout" | "/contato";
+  to: "/" | "/sobre" | "/feedback" | "/suporte" | "/pedido" | "/carrinho" | "/checkout" | "/contato" | "/termos" | "/privacidade" | "/troca";
   hash?: string;
   keywords: string;
 };
@@ -109,6 +109,24 @@ export const SITE_SEARCH_INDEX: SiteSearchResult[] = [
     description: "Fale com a gente no WhatsApp para tirar dúvidas.",
     to: "/contato",
     keywords: "fale conosco whatsapp contato falar atendimento telefone ajuda",
+  },
+  {
+    title: "Termos de Uso",
+    description: "As regras para comprar na loja: pedido, pagamento, frete e acompanhamento.",
+    to: "/termos",
+    keywords: "termos uso regras comprar condicoes",
+  },
+  {
+    title: "Política de Privacidade",
+    description: "Como a loja usa os dados informados no checkout.",
+    to: "/privacidade",
+    keywords: "privacidade dados pessoais lgpd",
+  },
+  {
+    title: "Política de Troca e Devolução",
+    description: "Como pedir a troca ou a devolução de um pedido.",
+    to: "/troca",
+    keywords: "troca devolucao devolver arrependimento defeito",
   },
 ];
 

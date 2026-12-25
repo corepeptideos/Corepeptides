@@ -32,7 +32,7 @@ function ContactPage() {
     {
       icon: Truck,
       title: "Envio nacional",
-      text: "Frete e prazo calculados pelo CEP no atendimento.",
+      text: "Frete fixo de R$ 50,00 por pedido. O prazo de entrega é informado no atendimento.",
     },
     {
       icon: CreditCard,

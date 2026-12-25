@@ -32,6 +32,9 @@ export function SiteFooter() {
             <li><Link to="/feedback" className="text-topbar-foreground/70 hover:text-gold">Feedback dos clientes</Link></li>
             <li><Link to="/suporte" className="text-topbar-foreground/70 hover:text-gold">Suporte</Link></li>
             <li><Link to="/carrinho" className="text-topbar-foreground/70 hover:text-gold">Carrinho</Link></li>
+            <li><Link to="/termos" className="text-topbar-foreground/70 hover:text-gold">Termos de Uso</Link></li>
+            <li><Link to="/privacidade" className="text-topbar-foreground/70 hover:text-gold">Política de Privacidade</Link></li>
+            <li><Link to="/troca" className="text-topbar-foreground/70 hover:text-gold">Política de Troca e Devolução</Link></li>
           </ul>
         </div>
         <div>
