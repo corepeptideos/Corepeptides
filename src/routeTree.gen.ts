@@ -38,6 +38,7 @@ import { Route as AuthenticatedAdminNovaVendaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminPainelRouteImport } from './routes/_authenticated/admin.painel'
 import { Route as AuthenticatedAdminPedidosRouteImport } from './routes/_authenticated/admin.pedidos'
 import { Route as AuthenticatedAdminVendasRouteImport } from './routes/_authenticated/admin.vendas'
+import { Route as ApiVizzoPostbackRouteImport } from './routes/api/vizzo/postback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -193,6 +194,11 @@ const AuthenticatedAdminVendasRoute =
     path: '/admin/vendas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiVizzoPostbackRoute = ApiVizzoPostbackRouteImport.update({
+  id: '/api/vizzo/postback',
+  path: '/api/vizzo/postback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/admin/painel': typeof AuthenticatedAdminPainelRoute
   '/admin/pedidos': typeof AuthenticatedAdminPedidosRoute
   '/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/api/vizzo/postback': typeof ApiVizzoPostbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/admin/painel': typeof AuthenticatedAdminPainelRoute
   '/admin/pedidos': typeof AuthenticatedAdminPedidosRoute
   '/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/api/vizzo/postback': typeof ApiVizzoPostbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -285,6 +293,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/painel': typeof AuthenticatedAdminPainelRoute
   '/_authenticated/admin/pedidos': typeof AuthenticatedAdminPedidosRoute
   '/_authenticated/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/api/vizzo/postback': typeof ApiVizzoPostbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -317,6 +326,7 @@ export interface FileRouteTypes {
     | '/admin/painel'
     | '/admin/pedidos'
     | '/admin/vendas'
+    | '/api/vizzo/postback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
     | '/admin/painel'
     | '/admin/pedidos'
     | '/admin/vendas'
+    | '/api/vizzo/postback'
   id:
     | '__root__'
     | '/'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/painel'
     | '/_authenticated/admin/pedidos'
     | '/_authenticated/admin/vendas'
+    | '/api/vizzo/postback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -400,6 +412,7 @@ export interface RootRouteChildren {
   AdminDefinirSenhaRoute: typeof AdminDefinirSenhaRoute
   ProdutoSlugRoute: typeof ProdutoSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  ApiVizzoPostbackRoute: typeof ApiVizzoPostbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -607,6 +620,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVendasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/vizzo/postback': {
+      id: '/api/vizzo/postback'
+      path: '/api/vizzo/postback'
+      fullPath: '/api/vizzo/postback'
+      preLoaderRoute: typeof ApiVizzoPostbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -660,6 +680,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDefinirSenhaRoute: AdminDefinirSenhaRoute,
   ProdutoSlugRoute: ProdutoSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
+  ApiVizzoPostbackRoute: ApiVizzoPostbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

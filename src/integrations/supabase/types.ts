@@ -258,6 +258,8 @@ export type Database = {
           cidade: string | null
           code: string
           created_at: string
+          customer_cpf: string | null
+          customer_email: string | null
           customer_name: string
           customer_whatsapp: string
           endereco: string | null
@@ -275,12 +277,15 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
           updated_by_name: string | null
+          vizzo_insert_id: number | null
         }
         Insert: {
           cep?: string | null
           cidade?: string | null
           code?: string
           created_at?: string
+          customer_cpf?: string | null
+          customer_email?: string | null
           customer_name: string
           customer_whatsapp: string
           endereco?: string | null
@@ -298,12 +303,15 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           updated_by_name?: string | null
+          vizzo_insert_id?: number | null
         }
         Update: {
           cep?: string | null
           cidade?: string | null
           code?: string
           created_at?: string
+          customer_cpf?: string | null
+          customer_email?: string | null
           customer_name?: string
           customer_whatsapp?: string
           endereco?: string | null
@@ -321,6 +329,7 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           updated_by_name?: string | null
+          vizzo_insert_id?: number | null
         }
         Relationships: []
       }

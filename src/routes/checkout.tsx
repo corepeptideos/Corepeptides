@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
-import { Check, Copy, ShoppingBag } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import QRCode from "qrcode";
+import { Check, Copy, CreditCard, QrCode, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +13,8 @@ import { useCart } from "@/hooks/use-cart";
 import { formatBRL, unitPrice } from "@/lib/cart";
 import { errorMessage } from "@/lib/format";
 import { createOrder, type OrderItem } from "@/lib/orders";
+import { createVizzoCharge, getVizzoStatus } from "@/lib/vizzo.functions";
+import { whatsappSuffix, type VizzoPaymentMethod } from "@/lib/vizzo";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -59,6 +63,7 @@ function saveOrderCode(code: string) {
 
 function CheckoutPage() {
   const { items, itemCount, subtotal, clear } = useCart();
+  const createCharge = useServerFn(createVizzoCharge);
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
@@ -71,7 +76,29 @@ function CheckoutPage() {
   const [state, setState] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [done, setDone] = useState<{ code: string; total: number } | null>(null);
+  /** Vizzo configurada no servidor? Sem ela, o checkout é o Pix manual de sempre. */
+  const [vizzoAvailable, setVizzoAvailable] = useState(false);
+  /** Pix ou cartão — a escolha só aparece quando a Vizzo está configurada. */
+  const [method, setMethod] = useState<VizzoPaymentMethod>("pix");
+  const [done, setDone] = useState<{
+    code: string;
+    total: number;
+    vizzoPix?: { copyPaste: string; qrDataUrl: string | null; expiresAt: string | null };
+  } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getVizzoStatus()
+      .then((status) => {
+        if (alive) setVizzoAvailable(status.configured);
+      })
+      .catch(() => {
+        // Sem resposta do servidor, o checkout segue no Pix manual.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   /** Busca o endereço na ViaCEP quando o CEP completa 8 dígitos.
    * Se o CEP não existir ou a consulta falhar, não apaga nada do que
@@ -110,20 +137,30 @@ function CheckoutPage() {
     else if (cepStatus !== "idle") setCepStatus("idle");
   }
 
-  async function copyPixKey() {
+  async function copyText(text: string, okMessage: string, fallbackId?: string) {
     try {
-      await navigator.clipboard.writeText(STORE.pixKey);
+      await navigator.clipboard.writeText(text);
     } catch {
-      const el = document.getElementById("pix-key") as HTMLInputElement | null;
+      const el = fallbackId
+        ? (document.getElementById(fallbackId) as HTMLInputElement | null)
+        : null;
       el?.select();
-      if (!document.execCommand("copy")) {
-        toast.error("Não foi possível copiar. Selecione a chave e copie manualmente.");
+      if (!el || !document.execCommand("copy")) {
+        toast.error("Não foi possível copiar. Selecione o código e copie manualmente.");
         return;
       }
     }
     setCopied(true);
-    toast.success("Chave Pix copiada.");
+    toast.success(okMessage);
     setTimeout(() => setCopied(false), 2500);
+  }
+
+  async function copyPixKey() {
+    await copyText(STORE.pixKey, "Chave Pix copiada.", "pix-key");
+  }
+
+  async function copyCopyPaste(text: string) {
+    await copyText(text, "Pix copia e cola copiado.", "pix-copy-paste");
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -158,8 +195,47 @@ function CheckoutPage() {
         estado: state.trim().toUpperCase(),
         items: snapshot,
       });
-      clear();
       saveOrderCode(order.code);
+
+      if (vizzoAvailable) {
+        try {
+          const charge = await createCharge({
+            data: {
+              orderCode: order.code,
+              method,
+              whatsappSuffix: whatsappSuffix(whatsapp.trim()),
+            },
+          });
+          if (charge.method === "card") {
+            // O pedido já existe; o cliente paga na página segura da
+            // Vizzo e volta pelo botão "Voltar à loja". A confirmação
+            // chega pelo postback, não pela volta do cliente.
+            clear();
+            window.location.href = charge.checkoutUrl;
+            return;
+          }
+          let qrDataUrl: string | null = null;
+          try {
+            qrDataUrl = await QRCode.toDataURL(charge.copyPaste, { margin: 1, width: 240 });
+          } catch {
+            // Sem a imagem, o copia e cola continua valendo.
+            qrDataUrl = null;
+          }
+          clear();
+          setDone({
+            code: order.code,
+            total: order.total,
+            vizzoPix: { copyPaste: charge.copyPaste, qrDataUrl, expiresAt: charge.expiresAt },
+          });
+          return;
+        } catch (e) {
+          // A Vizzo falhou, mas o pedido existe: cai no Pix manual
+          // com a chave fixa, como antes.
+          toast.error(errorMessage(e));
+        }
+      }
+
+      clear();
       setDone({ code: order.code, total: order.total });
     } catch (e) {
       toast.error(errorMessage(e));
@@ -169,6 +245,7 @@ function CheckoutPage() {
   }
 
   if (done) {
+    const vizzoPix = done.vizzoPix;
     return (
       <>
         <PageHeader crumb="Checkout" title="Pedido registrado!" />
@@ -179,17 +256,57 @@ function CheckoutPage() {
                 <Check className="size-7" />
               </span>
               <p className="mt-4 text-xl font-extrabold text-primary">Pedido {done.code} registrado!</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Agora faça o Pix de <strong className="text-primary">{formatBRL(done.total)}</strong> para a chave abaixo.
-                Assim que o pagamento cair, a equipe separa e embala seu pedido.
-              </p>
-              <div className="mt-5 rounded-xl border bg-surface p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chave Pix (telefone)</p>
-                <p className="mt-1 text-2xl font-extrabold tracking-wide text-primary">{STORE.pixKeyDisplay}</p>
-                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={copyPixKey}>
-                  {copied ? <Check /> : <Copy />} {copied ? "Copiada" : "Copiar chave Pix"}
-                </Button>
-              </div>
+              {vizzoPix ? (
+                <>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Pague <strong className="text-primary">{formatBRL(done.total)}</strong> com o QR Code ou o Pix
+                    copia e cola abaixo. Assim que o pagamento cair, a equipe separa e embala seu pedido.
+                  </p>
+                  <div className="mt-5 rounded-xl border bg-surface p-4">
+                    {vizzoPix.qrDataUrl ? (
+                      <img src={vizzoPix.qrDataUrl} alt="QR Code do Pix" className="mx-auto size-60" />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Copie o código abaixo e pague no aplicativo do seu banco.
+                      </p>
+                    )}
+                    <p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Pix copia e cola
+                    </p>
+                    <p className="mt-1 break-all text-left font-mono text-xs leading-relaxed text-primary">
+                      {vizzoPix.copyPaste}
+                    </p>
+                    <input id="pix-copy-paste" readOnly value={vizzoPix.copyPaste} className="sr-only" aria-hidden tabIndex={-1} />
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => void copyCopyPaste(vizzoPix.copyPaste)}>
+                      {copied ? <Check /> : <Copy />} {copied ? "Copiado" : "Copiar código Pix"}
+                    </Button>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      {vizzoPix.expiresAt
+                        ? `QR Code válido até ${new Date(vizzoPix.expiresAt).toLocaleString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}.`
+                        : "O QR Code vale por 24 horas."}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Agora faça o Pix de <strong className="text-primary">{formatBRL(done.total)}</strong> para a chave abaixo.
+                    Assim que o pagamento cair, a equipe separa e embala seu pedido.
+                  </p>
+                  <div className="mt-5 rounded-xl border bg-surface p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chave Pix (telefone)</p>
+                    <p className="mt-1 text-2xl font-extrabold tracking-wide text-primary">{STORE.pixKeyDisplay}</p>
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={copyPixKey}>
+                      {copied ? <Check /> : <Copy />} {copied ? "Copiada" : "Copiar chave Pix"}
+                    </Button>
+                  </div>
+                </>
+              )}
               <p className="mt-4 text-xs text-muted-foreground">
                 Guarde o número do pedido ({done.code}) — com ele você acompanha o pagamento e a entrega aqui no site.
               </p>
@@ -315,19 +432,45 @@ function CheckoutPage() {
               </div>
 
               <aside className="h-fit space-y-4 rounded-2xl border bg-card p-5 shadow-card lg:sticky lg:top-24">
-                <h2 className="font-bold text-primary">Pagamento com Pix</h2>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Faça o Pix para a chave abaixo e clique em confirmar pedido. O pagamento é confirmado pela equipe
-                  e o pedido entra na fila de embalagem.
-                </p>
-                <div className="rounded-xl border border-whatsapp/40 bg-[#eaf7ef] p-4 text-center">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chave Pix (telefone)</p>
-                  <p className="mt-1 text-2xl font-extrabold tracking-wide text-primary">{STORE.pixKeyDisplay}</p>
-                  <input id="pix-key" readOnly value={STORE.pixKey} className="sr-only" aria-hidden tabIndex={-1} />
-                  <Button type="button" variant="outline" size="sm" className="mt-3" onClick={copyPixKey}>
-                    {copied ? <Check /> : <Copy />} {copied ? "Copiada" : "Copiar chave Pix"}
-                  </Button>
-                </div>
+                <h2 className="font-bold text-primary">{vizzoAvailable ? "Pagamento" : "Pagamento com Pix"}</h2>
+                {vizzoAvailable ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Forma de pagamento">
+                      <Button type="button" variant={method === "pix" ? "brand" : "outline"} onClick={() => setMethod("pix")}>
+                        <QrCode /> Pix
+                      </Button>
+                      <Button type="button" variant={method === "card" ? "brand" : "outline"} onClick={() => setMethod("card")}>
+                        <CreditCard /> Cartão
+                      </Button>
+                    </div>
+                    {method === "pix" ? (
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        Ao confirmar o pedido, você recebe o QR Code e o Pix copia e cola para pagar. O pagamento é
+                        confirmado automaticamente e o pedido entra na fila de embalagem.
+                      </p>
+                    ) : (
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        Ao confirmar o pedido, você é levado para a página segura da Vizzo para pagar com cartão. O
+                        pedido só é liberado após a confirmação do pagamento.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      Faça o Pix para a chave abaixo e clique em confirmar pedido. O pagamento é confirmado pela equipe
+                      e o pedido entra na fila de embalagem.
+                    </p>
+                    <div className="rounded-xl border border-whatsapp/40 bg-[#eaf7ef] p-4 text-center">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chave Pix (telefone)</p>
+                      <p className="mt-1 text-2xl font-extrabold tracking-wide text-primary">{STORE.pixKeyDisplay}</p>
+                      <input id="pix-key" readOnly value={STORE.pixKey} className="sr-only" aria-hidden tabIndex={-1} />
+                      <Button type="button" variant="outline" size="sm" className="mt-3" onClick={copyPixKey}>
+                        {copied ? <Check /> : <Copy />} {copied ? "Copiada" : "Copiar chave Pix"}
+                      </Button>
+                    </div>
+                  </>
+                )}
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Itens</dt>
