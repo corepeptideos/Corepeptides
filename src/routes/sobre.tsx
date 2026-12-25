@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Award, FlaskConical, Microscope, PackageCheck, ShieldCheck, Truck,Headset } from "lucide-react";
 import vialImageAsset from "@/assets/KLOW.png";
 import { QualityCards } from "@/components/store/quality-cards";
@@ -116,11 +116,6 @@ function AboutPage() {
             </article>
           ))}
         </div>
-        <p className="mt-8 text-center text-sm">
-          <Link to="/informacoes-farmacologicas" className="font-semibold text-brand hover:underline">
-            Ver informações farmacológicas
-          </Link>
-        </p>
       </section>
 
       <section className="border-y bg-surface py-14 sm:py-18">
