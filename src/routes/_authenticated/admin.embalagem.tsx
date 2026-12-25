@@ -55,6 +55,7 @@ type PackingRow = {
   date: string;
   total_amount: number;
   payment_status: string;
+  payment_method: string | null;
   status: FulfillmentStatus;
   packed_at: string | null;
   shipped_at: string | null;
@@ -136,6 +137,7 @@ function PackingList({ profile }: { profile: StaffProfile }) {
         date: s.sale_date,
         total_amount: Number(s.total_amount),
         payment_status: s.payment_status,
+        payment_method: null,
         status: fulfillmentStatusOf(f),
         packed_at: f?.packed_at ?? null,
         shipped_at: f?.shipped_at ?? null,
@@ -159,6 +161,7 @@ function PackingList({ profile }: { profile: StaffProfile }) {
       date: o.created_at.slice(0, 10),
       total_amount: Number(o.total_amount),
       payment_status: o.payment_status,
+      payment_method: o.payment_method ?? null,
       status: (o.fulfillment_status ?? "a_embalar") as FulfillmentStatus,
       packed_at: o.packed_at,
       shipped_at: o.shipped_at,
@@ -395,7 +398,7 @@ function PackingCard({
           </span>
         </span>
         {row.kind === "order" && <Badge variant="info">Pedido do site</Badge>}
-        <PaymentBadge status={row.payment_status} />
+        <PaymentBadge status={row.payment_status} method={row.payment_method} />
         <Badge variant={FULFILLMENT_VARIANT[status]}>{FULFILLMENT_LABEL[status]}</Badge>
         <span className="text-xs font-semibold text-brand">{expanded ? "Ocultar itens" : "Ver itens"}</span>
       </button>

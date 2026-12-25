@@ -290,7 +290,7 @@ function OrderCard({
         <Badge variant={statusTab === "pendente" ? "muted" : statusTab === "pago" ? "info" : "success"}>
           {statusTab === "pendente" ? "Pendente" : statusTab === "pago" ? "Pago" : "Concluído"}
         </Badge>
-        <PaymentBadge status={order.payment_status} />
+        <PaymentBadge status={order.payment_status} method={order.payment_method} />
         <Badge variant={FULFILLMENT_VARIANT[status]}>{FULFILLMENT_LABEL[status]}</Badge>
         <span className="text-xs font-semibold text-brand">{expanded ? "Ocultar detalhes" : "Ver detalhes"}</span>
       </button>
