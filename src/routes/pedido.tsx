@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/store/page-header";
 import { STORE, trackingUrl } from "@/config/store";
 import { formatBRL, formatDate } from "@/lib/format";
-import { fetchOrderStatus } from "@/lib/orders";
+import { fetchOrderStatus, normalizeOrderCode } from "@/lib/orders";
 
 /**
  * Acompanhar pedido: o cliente digita o código do pedido (PED-0002)
@@ -45,13 +45,6 @@ type OrderStatus = {
   tracking_code: string | null;
 };
 
-function normalizeCode(raw: string): string {
-  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, "");
-  if (cleaned === "") return "";
-  if (/^\d+$/.test(cleaned)) return `PED-${cleaned.padStart(4, "0")}`;
-  return cleaned;
-}
-
 function OrderTrackingPage() {
   const { codigo } = Route.useSearch();
   const [code, setCode] = useState(codigo);
@@ -60,7 +53,7 @@ function OrderTrackingPage() {
   const [notFound, setNotFound] = useState(false);
 
   async function lookup(raw: string) {
-    const normalized = normalizeCode(raw);
+    const normalized = normalizeOrderCode(raw);
     if (!normalized) return void toast.error("Digite o número do pedido.");
     setBusy(true);
     setNotFound(false);
@@ -117,6 +110,10 @@ function OrderTrackingPage() {
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     placeholder="PED-0002"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    spellCheck={false}
                     className="font-mono uppercase"
                   />
                   <Button type="submit" variant="brand" disabled={busy}>

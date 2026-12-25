@@ -39,6 +39,27 @@ export type OrderInput = {
   items: OrderItem[];
 };
 
+/**
+ * Normaliza o código do pedido digitado pelo cliente.
+ *
+ * No teclado do celular o `_` (underline) fica junto do `-` (hífen) e
+ * os dois parecem iguais na tela — mas para o banco são caracteres
+ * diferentes, então "PED_0002" não achava o pedido "PED-0002".
+ * Aqui todo underline e todo traço parecido (travessão, sinal de menos)
+ * vira hífen, e qualquer outro caractere estranho é descartado. Só
+ * dígitos viram "PED-0000", como antes.
+ */
+export function normalizeOrderCode(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[_\u2010-\u2015\u2212]/g, "-")
+    .replace(/[^A-Z0-9-]/g, "");
+  if (cleaned === "") return "";
+  if (/^\d+$/.test(cleaned)) return `PED-${cleaned.padStart(4, "0")}`;
+  return cleaned;
+}
+
 /** Cria o pedido no site. O total é recalculado no servidor. */
 export async function createOrder(input: OrderInput): Promise<{ id: string; code: string; total: number }> {
   const { data, error } = await supabase.rpc("create_order", {

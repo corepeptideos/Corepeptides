@@ -1,12 +1,14 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Menu, Search, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 import { PRIMARY_SELLER } from "@/config/store";
 import { useCart } from "@/hooks/use-cart";
+import { searchSite, type SiteSearchResult } from "@/lib/site-search";
+import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
@@ -73,40 +75,160 @@ function NavLinks({ onClick, vertical = false }: { onClick?: () => void; vertica
 // CAMPO DE PESQUISA
 // ==========================================
 
+// ==========================================
+// CAMPO DE PESQUISA (BUSCA GERAL DO SITE)
+// ==========================================
+
+// A busca do cabeçalho procura páginas e seções do site (pedido, frete,
+// Pix, dose, grupo...), não produtos — o catálogo já tem a pesquisa
+// dele (CatalogBrowser). Ao digitar aparece um dropdown com os
+// resultados; Enter vai para o primeiro, clicar navega direto.
 function SearchForm({ onDone, className }: { onDone?: () => void; className?: string }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  const results = useMemo(() => searchSite(q), [q]);
+  const showDropdown = open && q.trim() !== "";
+
+  // Fecha o dropdown ao clicar fora dele.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [open ]);
+
+  const go = (item: SiteSearchResult) => {
+    setQ("");
+    setOpen(false);
+    onDone?.();
+    // O catálogo ("/") exige os parâmetros de busca; as outras rotas não.
+    // O hash só vai quando existe (o projeto usa exactOptionalPropertyTypes).
+    const hash = item.hash ? { hash: item.hash } : {};
+    const done =
+      item.to === "/"
+        ? navigate({ to: "/", search: { q: "", categoria: "", pagina: 1 }, ...hash })
+        : navigate({ to: item.to, ...hash });
+    void done.then(() => {
+      // O roteador já rola até a âncora; o fallback cobre o caso de já
+      // estar na mesma página.
+      if (item.hash) {
+        document.getElementById(item.hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    });
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    const target = results[active] ?? results[0];
+    if (target) go(target);
+  };
 
-    navigate({
-      to: "/",
-      search: {
-        q: q.trim(),
-        categoria: "",
-        pagina: 1,
-      },
-    });
-
-    onDone?.();
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(i + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
   };
 
   return (
-    <form onSubmit={submit} role="search" className={className}>
-      <label className="relative block">
-        <span className="sr-only">Pesquisar produtos</span>
+    <div ref={boxRef} className={cn("relative", className)}>
+      <form onSubmit={submit} role="search">
+        <label className="relative block">
+          <span className="sr-only">Pesquisar no site</span>
 
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar peptídeo, CAS…"
-          className="h-10 w-full rounded-lg border bg-surface pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-brand focus:bg-card"
-        />
-      </label>
-    </form>
+          <input
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setOpen(true);
+              setActive(0);
+            }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={onKeyDown}
+            placeholder="Buscar no site…"
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={showDropdown}
+            aria-controls="site-search-results"
+            aria-activedescendant={
+              showDropdown && results[active] ? `site-search-${active}` : undefined
+            }
+            className="h-10 w-full rounded-lg border bg-surface pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-brand focus:bg-card"
+          />
+        </label>
+      </form>
+
+      {showDropdown && (
+        <div
+          id="site-search-results"
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border bg-card shadow-lg"
+        >
+          {results.length === 0 ? (
+            <div className="px-4 py-3">
+              <p className="text-sm font-semibold text-primary">Nada encontrado no site</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                Tente outro termo ou{" "}
+                <button
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    go({ title: "Catálogo", description: "", to: "/", keywords: "" });
+                  }}
+                  className="font-semibold text-brand hover:underline"
+                >
+                  veja o catálogo
+                </button>
+                .
+              </p>
+            </div>
+          ) : (
+            <ul>
+              {results.map((item, i) => (
+                <li key={`${item.to}-${item.hash ?? ""}-${item.title}`}>
+                  <button
+                    type="button"
+                    id={`site-search-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      go(item);
+                    }}
+                    onMouseEnter={() => setActive(i)}
+                    className={cn(
+                      "flex w-full flex-col gap-0.5 px-4 py-2.5 text-left",
+                      i === active && "bg-secondary",
+                    )}
+                  >
+                    <span className="text-sm font-semibold text-primary">{item.title}</span>
+                    <span className="text-xs leading-snug text-muted-foreground">
+                      {item.description}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

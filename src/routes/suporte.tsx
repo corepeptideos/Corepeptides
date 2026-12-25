@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/store/page-header";
 import { ResearchNotice } from "@/components/store/research-notice";
 import { SectionHeading } from "@/components/store/section-heading";
 import { WhatsAppIcon } from "@/components/store/whatsapp-icon";
+import { normalizeOrderCode } from "@/lib/orders";
 
 const GROUP_VIP_URL = "https://chat.whatsapp.com/BKDx6AczJ56CBYn2Huwj7S";
 
@@ -55,11 +56,11 @@ function SupportPage() {
         <div className="container-store flex justify-center">
           <nav
             aria-label="Navegação da página de Suporte"
-            className="flex w-full max-w-xl items-center gap-1 rounded-full border bg-card p-1.5 shadow-md"
+            className="flex w-full max-w-3xl items-center gap-1 overflow-x-auto rounded-full border bg-card p-1.5 shadow-md [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden"
           >
             <a
               href="#grupo"
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
+              className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#25D366]/15 text-[#1da851] sm:size-8">
                 <Users className="size-4" />
@@ -69,7 +70,7 @@ function SupportPage() {
             <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
             <a
               href="#calculo-dose"
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
+              className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:size-8">
                 <Calculator className="size-4" />
@@ -79,7 +80,7 @@ function SupportPage() {
             <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
             <a
               href="#consultar-pedido"
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
+              className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:size-8">
                 <PackageSearch className="size-4" />
@@ -89,7 +90,7 @@ function SupportPage() {
             <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
             <a
               href="#duvidas"
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
+              className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:size-8">
                 <MessageCircle className="size-4" />
@@ -144,20 +145,13 @@ function SupportPage() {
 }
 
 /** Aba "Consultar pedido": digita o código e abre a página de consulta que já existe (/pedido). */
-function normalizeCode(raw: string): string {
-  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, "");
-  if (cleaned === "") return "";
-  if (/^\d+$/.test(cleaned)) return `PED-${cleaned.padStart(4, "0")}`;
-  return cleaned;
-}
-
 function OrderLookupSection() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const normalized = normalizeCode(code);
+    const normalized = normalizeOrderCode(code);
     if (!normalized) return;
     void navigate({ to: "/pedido", search: { codigo: normalized } });
   }
@@ -179,6 +173,10 @@ function OrderLookupSection() {
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="PED-0002"
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
                 className="font-mono uppercase"
               />
               <Button type="submit" variant="brand">
