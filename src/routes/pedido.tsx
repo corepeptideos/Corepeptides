@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/store/page-header";
-import { STORE } from "@/config/store";
+import { STORE, trackingUrl } from "@/config/store";
 import { formatBRL, formatDate } from "@/lib/format";
 import { fetchOrderStatus } from "@/lib/orders";
 
@@ -42,6 +42,7 @@ type OrderStatus = {
   fulfillment_status: string;
   total_amount: number;
   created_at: string;
+  tracking_code: string | null;
 };
 
 function normalizeCode(raw: string): string {
@@ -180,6 +181,18 @@ function OrderTrackingPage() {
                         ? "Pagamento confirmado! Seu pedido entrou na fila de embalagem."
                         : "Aguardando o pagamento. Assim que o Pix cair e a equipe confirmar, o status muda aqui."}
                 </p>
+
+                {shipped && status.tracking_code && (
+                  <div className="mt-4 rounded-xl border bg-surface p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Código de rastreio</p>
+                    <p className="mt-1 font-mono text-lg font-extrabold tracking-wide text-primary">{status.tracking_code}</p>
+                    <Button asChild variant="outline" size="sm" className="mt-3">
+                      <a href={trackingUrl(status.tracking_code)} target="_blank" rel="noreferrer">
+                        <Send /> Acompanhar entrega
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>

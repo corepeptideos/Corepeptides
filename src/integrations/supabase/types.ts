@@ -271,6 +271,10 @@ export type Database = {
           pix_key: string
           shipped_at: string | null
           total_amount: number
+          tracking_code: string | null
+          updated_at: string | null
+          updated_by: string | null
+          updated_by_name: string | null
         }
         Insert: {
           cep?: string | null
@@ -290,6 +294,10 @@ export type Database = {
           pix_key?: string
           shipped_at?: string | null
           total_amount: number
+          tracking_code?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_name?: string | null
         }
         Update: {
           cep?: string | null
@@ -309,6 +317,10 @@ export type Database = {
           pix_key?: string
           shipped_at?: string | null
           total_amount?: number
+          tracking_code?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          updated_by_name?: string | null
         }
         Relationships: []
       }

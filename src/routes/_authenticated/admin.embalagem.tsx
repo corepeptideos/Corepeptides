@@ -5,6 +5,7 @@ import { PackageCheck, Send, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell, EmptyState, Panel, StatCard } from "@/components/admin/admin-shell";
 import { PaymentBadge } from "@/components/admin/payment-badge";
+import { TrackingCodeField } from "@/components/admin/tracking-code-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import {
   confirmOrderPayment,
   fetchPackingOrders,
   setOrderFulfillmentStatus,
+  setOrderTrackingCode,
   type OrderItem,
 } from "@/lib/orders";
 import {
@@ -56,6 +58,9 @@ type PackingRow = {
   status: FulfillmentStatus;
   packed_at: string | null;
   shipped_at: string | null;
+  tracking_code: string | null;
+  updated_by_name: string | null;
+  updated_at: string | null;
   items: { product_name: string; quantity: number; unit_price: number }[];
   notes: string | null;
   cep: string | null;
@@ -118,7 +123,7 @@ function PackingList({ profile }: { profile: StaffProfile }) {
   // Vendas do admin + pedidos do site numa só lista. Pedidos do site
   // com pagamento ainda não confirmado NÃO entram no fluxo de
   // embalagem — aparecem só na aba "Todos", com o botão de confirmar
-  // o pagamento (manual por enquanto; o Asaas vai confirmar sozinho).
+  // o pagamento (manual por enquanto; a Vizzo vai confirmar sozinho).
   const rows = useMemo<PackingRow[]>(() => {
     const saleRows: PackingRow[] = (sales.data ?? []).map((s) => {
       const f = fulfillment.data?.map.get(s.id);
@@ -134,6 +139,9 @@ function PackingList({ profile }: { profile: StaffProfile }) {
         status: fulfillmentStatusOf(f),
         packed_at: f?.packed_at ?? null,
         shipped_at: f?.shipped_at ?? null,
+        tracking_code: null,
+        updated_by_name: null,
+        updated_at: null,
         items: items.data?.get(s.id) ?? [],
         notes: s.notes,
         cep: null,
@@ -154,6 +162,9 @@ function PackingList({ profile }: { profile: StaffProfile }) {
       status: (o.fulfillment_status ?? "a_embalar") as FulfillmentStatus,
       packed_at: o.packed_at,
       shipped_at: o.shipped_at,
+      tracking_code: o.tracking_code ?? null,
+      updated_by_name: o.updated_by_name ?? null,
+      updated_at: o.updated_at ?? null,
       items: (Array.isArray(o.items) ? (o.items as OrderItem[]) : []).map((i) => ({
         product_name: i.product_name,
         quantity: i.quantity,
@@ -172,7 +183,10 @@ function PackingList({ profile }: { profile: StaffProfile }) {
     mutationFn: ({ row, status }: { row: PackingRow; status: FulfillmentStatus }) =>
       row.kind === "sale"
         ? setFulfillmentStatus(row.id, status, profile.id)
-        : setOrderFulfillmentStatus(row.id, status),
+        : setOrderFulfillmentStatus(row.id, status, {
+            id: profile.id,
+            name: profile.full_name ?? profile.email ?? "Equipe",
+          }),
     onMutate: ({ row }) => setBusyId(row.id),
     onSettled: () => {
       setBusyId(null);
@@ -206,6 +220,21 @@ function PackingList({ profile }: { profile: StaffProfile }) {
     },
     onSuccess: () => toast.success("Pagamento confirmado. O pedido entrou na fila de embalagem."),
     onError: () => toast.error("Não foi possível confirmar o pagamento. Tente novamente."),
+  });
+
+  const saveTracking = useMutation({
+    mutationFn: ({ row, code }: { row: PackingRow; code: string }) =>
+      setOrderTrackingCode(row.id, code, {
+        id: profile.id,
+        name: profile.full_name ?? profile.email ?? "Equipe",
+      }),
+    onMutate: ({ row }) => setBusyId(row.id),
+    onSettled: () => {
+      setBusyId(null);
+      queryClient.invalidateQueries({ queryKey: ["packing-orders"] });
+    },
+    onSuccess: () => toast.success("Código de rastreio salvo. O cliente já vê ele na consulta do pedido."),
+    onError: () => toast.error("Não foi possível salvar o código. Tente novamente."),
   });
 
   const list = useMemo(() => {
@@ -302,6 +331,7 @@ function PackingList({ profile }: { profile: StaffProfile }) {
                 busy={busyId === row.id}
                 onMark={(status) => mark.mutate({ row, status })}
                 onConfirmPayment={() => confirmPayment.mutate(row)}
+                onSaveTracking={(code) => saveTracking.mutate({ row, code })}
               />
             ))}
           </ul>
@@ -311,7 +341,7 @@ function PackingList({ profile }: { profile: StaffProfile }) {
       <p className="text-xs leading-relaxed text-muted-foreground">
         Os pedidos mostrados aqui são as vendas registradas no admin (pelo WhatsApp ou presencial) e os pedidos
         feitos no site com Pix. Pedidos do site só entram na fila de embalagem depois que o pagamento é confirmado
-        — por enquanto você confirma aqui mesmo, na aba Todos; quando o Asaas entrar, a confirmação será automática.
+        — por enquanto você confirma aqui mesmo, na aba Todos; quando a Vizzo entrar, a confirmação será automática.
         As vendas do admin não trazem endereço de entrega: confirme o endereço com o cliente pelo WhatsApp antes de
         despachar. Os pedidos do site já trazem o endereço preenchido pelo cliente.
       </p>
@@ -326,6 +356,7 @@ function PackingCard({
   busy,
   onMark,
   onConfirmPayment,
+  onSaveTracking,
 }: {
   row: PackingRow;
   expanded: boolean;
@@ -333,6 +364,7 @@ function PackingCard({
   busy: boolean;
   onMark: (status: FulfillmentStatus) => void;
   onConfirmPayment: () => void;
+  onSaveTracking: (code: string) => void;
 }) {
   const { status, packed_at: packedAt, shipped_at: shippedAt, items } = {
     status: row.status,
@@ -398,12 +430,21 @@ function PackingCard({
               <div className="flex gap-2"><dt className="font-semibold text-primary">Obs.:</dt><dd>{row.notes}</dd></div>
             )}
             {packedAt && (
-              <div className="flex gap-2"><dt className="font-semibold text-primary">Embalado em:</dt><dd>{formatDateTime(packedAt)}</dd></div>
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Embalado em:</dt><dd>{formatDateTime(packedAt)}{row.updated_by_name ? ` por ${row.updated_by_name}` : ""}</dd></div>
             )}
             {shippedAt && (
-              <div className="flex gap-2"><dt className="font-semibold text-primary">Enviado em:</dt><dd>{formatDateTime(shippedAt)}</dd></div>
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Enviado em:</dt><dd>{formatDateTime(shippedAt)}{row.updated_by_name ? ` por ${row.updated_by_name}` : ""}</dd></div>
+            )}
+            {row.updated_at && !packedAt && !shippedAt && (
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Última atualização:</dt><dd>{formatDateTime(row.updated_at)}{row.updated_by_name ? ` por ${row.updated_by_name}` : ""}</dd></div>
             )}
           </dl>
+
+          {row.kind === "order" && !awaitingPayment && (
+            <div className="mt-4">
+              <TrackingCodeField code={row.tracking_code} busy={busy} onSave={onSaveTracking} />
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap gap-2">
             {awaitingPayment && (

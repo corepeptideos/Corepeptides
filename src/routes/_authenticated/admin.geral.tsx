@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/admin-data";
 import { formatBRL, formatPercent } from "@/lib/format";
+import { fetchPackingOrders } from "@/lib/orders";
 
 export const Route = createFileRoute("/_authenticated/admin/geral")({
   head: () => ({
@@ -29,7 +30,7 @@ function OverviewPage() {
     <AdminShell
       adminOnly
       title="Visão geral"
-      description="Vendas do período escolhido. Saldos de comissão consideram todo o histórico."
+      description="Vendas e pedidos online do período escolhido. Saldos de comissão consideram todo o histórico."
       actions={<PeriodSelect value={period} onChange={setPeriod} />}
     >
       {() => <Overview period={period} />}
@@ -57,9 +58,30 @@ function Overview({ period }: { period: Period }) {
       return data;
     },
   });
+  // Pedidos feitos no site (checkout). Não entram no faturamento de
+  // vendas acima: são outra tabela (orders, não sales), então somar
+  // os dois não conta nenhum pedido duas vezes.
+  const onlineOrders = useQuery({
+    queryKey: ["packing-orders"],
+    queryFn: () => fetchPackingOrders(),
+  });
 
   const s = sellers.data ?? [];
   const inf = influencers.data ?? [];
+  const onlineInPeriod = (onlineOrders.data ?? []).filter((o) => {
+    const day = o.created_at.slice(0, 10);
+    if (from && day < from) return false;
+    if (to && day > to) return false;
+    return true;
+  });
+  const onlinePaid = onlineInPeriod.filter((o) => o.payment_status === "pago");
+  const onlineRevenue = sum(onlinePaid, (o) => Number(o.total_amount));
+  const onlineCounts = {
+    a_embalar: onlinePaid.filter((o) => (o.fulfillment_status ?? "a_embalar") === "a_embalar").length,
+    embalado: onlinePaid.filter((o) => o.fulfillment_status === "embalado").length,
+    enviado: onlinePaid.filter((o) => o.fulfillment_status === "enviado").length,
+    pendente: onlineInPeriod.filter((o) => o.payment_status !== "pago").length,
+  };
   // O dono (admin) não recebe comissão e não aparece como funcionário:
   // as vendas dele entram no faturamento, mas a tabela de desempenho
   // mostra só os vendedores.
@@ -82,6 +104,27 @@ function Overview({ period }: { period: Period }) {
         <StatCard label="Comissões pagas" value={formatBRL(paid)} />
         <StatCard label="Comissões pendentes" value={formatBRL(pending)} hint="Dependem de pagamento do cliente" />
       </div>
+
+      <Panel title="Pedidos online">
+        {onlineOrders.isError ? (
+          <EmptyState>Não foi possível carregar os pedidos do site.</EmptyState>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <StatCard tone="gold" label="Pedidos pagos" value={String(onlinePaid.length)} hint={`${formatBRL(onlineRevenue)} em pedidos do site`} />
+              <StatCard label="A embalar" value={String(onlineCounts.a_embalar)} hint="Pagos, aguardando embalagem" />
+              <StatCard label="Embalados" value={String(onlineCounts.embalado)} hint="Prontos para envio" />
+              <StatCard label="Enviados" value={String(onlineCounts.enviado)} hint="Já despachados" />
+              <StatCard label="Aguardando pagamento" value={String(onlineCounts.pendente)} hint="Pedidos não pagos no período" />
+              <StatCard tone="ink" label="Faturamento total" value={formatBRL(totalSold + onlineRevenue)} hint="Vendas + pedidos online pagos" />
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              Os pedidos do site vivem numa tabela separada das vendas do admin, então o total acima soma os dois
+              sem contar nenhum pedido duas vezes. O detalhamento de cada pedido está na aba Pedidos.
+            </p>
+          </>
+        )}
+      </Panel>
 
       <Panel title="Desempenho por funcionário">
         {staff.length === 0 ? (

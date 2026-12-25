@@ -5,6 +5,7 @@ import { PackageCheck, Send } from "lucide-react";
 import { toast } from "sonner";
 import { AdminShell, EmptyState, Panel, StatCard } from "@/components/admin/admin-shell";
 import { PaymentBadge } from "@/components/admin/payment-badge";
+import { TrackingCodeField } from "@/components/admin/tracking-code-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,10 +14,12 @@ import {
   confirmOrderPayment,
   fetchPackingOrders,
   setOrderFulfillmentStatus,
+  setOrderTrackingCode,
   type Order,
   type OrderItem,
 } from "@/lib/orders";
 import { FULFILLMENT_LABEL, FULFILLMENT_VARIANT, type FulfillmentStatus } from "@/lib/fulfillment";
+import type { StaffProfile } from "@/hooks/use-staff-session";
 
 /**
  * Pedidos do site: todos os pedidos feitos no checkout, com os dados
@@ -26,7 +29,7 @@ import { FULFILLMENT_LABEL, FULFILLMENT_VARIANT, type FulfillmentStatus } from "
  * embalagem. Um pedido "Aguardando Pix" nunca é embalado nem enviado —
  * é por isso que o botão de confirmar pagamento fica aqui (e na
  * Embalagem): antes de marcar como pago, confira o Pix no extrato.
- * Quando o Asaas entrar, a confirmação passa a ser automática.
+ * Quando a Vizzo entrar, a confirmação passa a ser automática.
  */
 
 export const Route = createFileRoute("/_authenticated/admin/pedidos")({
@@ -59,12 +62,17 @@ function OrdersPage() {
       title="Pedidos do site"
       description="Pedidos feitos no checkout com Pix, com os dados do cliente e o status do pagamento e da entrega."
     >
-      {() => <OrdersList />}
+      {(profile) => <OrdersList profile={profile} />}
     </AdminShell>
   );
 }
 
-function OrdersList() {
+/** Nome de quem está logada, para registrar quem atualizou o pedido. */
+function staffName(profile: StaffProfile): { id: string; name: string } {
+  return { id: profile.id, name: profile.full_name ?? profile.email ?? "Equipe" };
+}
+
+function OrdersList({ profile }: { profile: StaffProfile }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("todos");
   const [search, setSearch] = useState("");
@@ -78,7 +86,7 @@ function OrdersList() {
 
   const mark = useMutation({
     mutationFn: ({ orderId, status }: { orderId: string; status: FulfillmentStatus }) =>
-      setOrderFulfillmentStatus(orderId, status),
+      setOrderFulfillmentStatus(orderId, status, staffName(profile)),
     onMutate: ({ orderId }) => setBusyId(orderId),
     onSettled: () => {
       setBusyId(null);
@@ -105,6 +113,18 @@ function OrdersList() {
     },
     onSuccess: () => toast.success("Pagamento confirmado. O pedido entrou na fila de embalagem."),
     onError: () => toast.error("Não foi possível confirmar o pagamento. Tente novamente."),
+  });
+
+  const saveTracking = useMutation({
+    mutationFn: ({ orderId, code }: { orderId: string; code: string }) =>
+      setOrderTrackingCode(orderId, code, staffName(profile)),
+    onMutate: ({ orderId }) => setBusyId(orderId),
+    onSettled: () => {
+      setBusyId(null);
+      queryClient.invalidateQueries({ queryKey: ["packing-orders"] });
+    },
+    onSuccess: () => toast.success("Código de rastreio salvo. O cliente já vê ele na consulta do pedido."),
+    onError: () => toast.error("Não foi possível salvar o código. Tente novamente."),
   });
 
   const counts = useMemo(() => {
@@ -192,6 +212,7 @@ function OrdersList() {
                 busy={busyId === order.id}
                 onMark={(status) => mark.mutate({ orderId: order.id, status })}
                 onConfirmPayment={() => confirmPayment.mutate(order.id)}
+                onSaveTracking={(code) => saveTracking.mutate({ orderId: order.id, code })}
               />
             ))}
           </ul>
@@ -200,7 +221,7 @@ function OrdersList() {
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Antes de marcar um pedido como pago, confira o Pix no extrato da conta — só pedidos pagos entram na
-        embalagem. Pedidos pendentes não são embalados nem enviados. Quando o Asaas entrar, o pagamento será
+        embalagem. Pedidos pendentes não são embalados nem enviados. Quando a Vizzo entrar, o pagamento será
         confirmado automaticamente e o pedido cairá na embalagem sozinho.
       </p>
     </div>
@@ -214,6 +235,7 @@ function OrderCard({
   busy,
   onMark,
   onConfirmPayment,
+  onSaveTracking,
 }: {
   order: Order;
   expanded: boolean;
@@ -221,6 +243,7 @@ function OrderCard({
   busy: boolean;
   onMark: (status: FulfillmentStatus) => void;
   onConfirmPayment: () => void;
+  onSaveTracking: (code: string) => void;
 }) {
   const status = (order.fulfillment_status ?? "a_embalar") as FulfillmentStatus;
   const items = (Array.isArray(order.items) ? (order.items as OrderItem[]) : []).map((i) => ({
@@ -288,12 +311,21 @@ function OrderCard({
               </div>
             )}
             {order.packed_at && (
-              <div className="flex gap-2"><dt className="font-semibold text-primary">Embalado em:</dt><dd>{formatDateTime(order.packed_at)}</dd></div>
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Embalado em:</dt><dd>{formatDateTime(order.packed_at)}{order.updated_by_name ? ` por ${order.updated_by_name}` : ""}</dd></div>
             )}
             {order.shipped_at && (
-              <div className="flex gap-2"><dt className="font-semibold text-primary">Enviado em:</dt><dd>{formatDateTime(order.shipped_at)}</dd></div>
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Enviado em:</dt><dd>{formatDateTime(order.shipped_at)}{order.updated_by_name ? ` por ${order.updated_by_name}` : ""}</dd></div>
+            )}
+            {order.updated_at && !order.packed_at && !order.shipped_at && (
+              <div className="flex gap-2"><dt className="font-semibold text-primary">Última atualização:</dt><dd>{formatDateTime(order.updated_at)}{order.updated_by_name ? ` por ${order.updated_by_name}` : ""}</dd></div>
             )}
           </dl>
+
+          {!awaitingPayment && (
+            <div className="mt-4">
+              <TrackingCodeField code={order.tracking_code ?? null} busy={busy} onSave={onSaveTracking} />
+            </div>
+          )}
 
           <div className="mt-4 flex flex-wrap gap-2">
             {awaitingPayment && (

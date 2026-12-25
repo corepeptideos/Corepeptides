@@ -201,9 +201,19 @@ function CheckoutPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-3 flex items-center justify-between border-t pt-3">
-                    <span className="font-semibold text-primary">Total</span>
-                    <span className="text-2xl font-extrabold text-primary">{formatBRL(subtotal)}</span>
+                  <div className="mt-3 space-y-1 border-t pt-3 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Produtos</span>
+                      <span className="tabular-nums">{formatBRL(subtotal)}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Frete</span>
+                      <span className="tabular-nums">{formatBRL(STORE.freightFixed)}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="font-semibold text-primary">Total</span>
+                      <span className="text-2xl font-extrabold text-primary">{formatBRL(subtotal + STORE.freightFixed)}</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -228,12 +238,16 @@ function CheckoutPage() {
                     <dd className="font-semibold">{itemCount}</dd>
                   </div>
                   <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Produtos</dt>
+                    <dd className="font-semibold tabular-nums">{formatBRL(subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between">
                     <dt className="text-muted-foreground">Frete</dt>
-                    <dd className="text-xs text-muted-foreground">Combinado no atendimento</dd>
+                    <dd className="font-semibold tabular-nums">{formatBRL(STORE.freightFixed)}</dd>
                   </div>
                   <div className="flex items-center justify-between border-t pt-3">
                     <dt className="font-semibold text-primary">Total a pagar</dt>
-                    <dd className="text-2xl font-extrabold text-primary">{formatBRL(subtotal)}</dd>
+                    <dd className="text-2xl font-extrabold text-primary">{formatBRL(subtotal + STORE.freightFixed)}</dd>
                   </div>
                 </dl>
                 <Button type="submit" size="xl" variant="brand" className="w-full" disabled={busy}>

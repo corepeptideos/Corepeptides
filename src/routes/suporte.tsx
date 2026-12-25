@@ -1,5 +1,9 @@
-import { Calculator, MessageCircle, Users } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Calculator, MessageCircle, PackageSearch, Users } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { DoseCalculator } from "@/components/store/dose-calculator";
 import { FaqList } from "@/components/store/faq-list";
 import { PageHeader } from "@/components/store/page-header";
@@ -74,6 +78,16 @@ function SupportPage() {
             </a>
             <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
             <a
+              href="#consultar-pedido"
+              className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand sm:size-8">
+                <PackageSearch className="size-4" />
+              </span>
+              Consultar pedido
+            </a>
+            <span aria-hidden="true" className="h-6 w-px shrink-0 bg-border" />
+            <a
               href="#duvidas"
               className="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold text-primary transition hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm"
             >
@@ -118,11 +132,62 @@ function SupportPage() {
 
       <DoseCalculator />
 
+      <OrderLookupSection />
+
       <section id="duvidas" className="container-store max-w-3xl scroll-mt-36 space-y-6 pb-12 pt-4 sm:pb-16 sm:pt-6">
         <SectionHeading eyebrow="Dúvidas" title="Perguntas frequentes" />
         <FaqList />
         <ResearchNotice />
       </section>
     </>
+  );
+}
+
+/** Aba "Consultar pedido": digita o código e abre a página de consulta que já existe (/pedido). */
+function normalizeCode(raw: string): string {
+  const cleaned = raw.trim().toUpperCase().replace(/\s+/g, "");
+  if (cleaned === "") return "";
+  if (/^\d+$/.test(cleaned)) return `PED-${cleaned.padStart(4, "0")}`;
+  return cleaned;
+}
+
+function OrderLookupSection() {
+  const navigate = useNavigate();
+  const [code, setCode] = useState("");
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const normalized = normalizeCode(code);
+    if (!normalized) return;
+    void navigate({ to: "/pedido", search: { codigo: normalized } });
+  }
+
+  return (
+    <section id="consultar-pedido" className="container-store max-w-3xl scroll-mt-36 space-y-6 py-12 sm:py-16">
+      <SectionHeading eyebrow="Seu pedido" title="Consultar pedido" />
+      <div className="rounded-2xl border bg-card p-6 shadow-card">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Digite o número do pedido (é o que apareceu na tela de confirmação) e veja se o pagamento foi
+          confirmado, se já foi embalado e, quando for enviado, o código de rastreio.
+        </p>
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="support-order-code">Número do pedido</Label>
+            <div className="flex gap-2">
+              <Input
+                id="support-order-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="PED-0002"
+                className="font-mono uppercase"
+              />
+              <Button type="submit" variant="brand">
+                <PackageSearch /> Consultar
+              </Button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
   );
 }

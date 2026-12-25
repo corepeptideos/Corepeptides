@@ -6,11 +6,19 @@ import type { Tables } from "@/integrations/supabase/types";
  *
  * O pedido nasce com payment_status 'aguardando_pagamento' e só entra
  * no fluxo de embalagem depois que o pagamento é confirmado — manual
- * por enquanto (o admin marca como pago na Embalagem); quando o Asaas
+ * por enquanto (o admin marca como pago na Embalagem); quando a Vizzo
  * entrar, o webhook marca como pago sozinho.
+ *
+ * O total do pedido já inclui o frete fixo (STORE.freightFixed), somado
+ * no servidor pela função create_order. Quem marca o pedido como
+ * embalado/enviado ou salva o código de rastreio fica registrado
+ * (updated_by / updated_by_name / updated_at).
  */
 
 export type Order = Tables<"orders">;
+
+/** Quem fez a atualização no pedido (a funcionária logada). */
+export type UpdatedBy = { id: string; name: string };
 
 export type OrderItem = {
   product_id: string;
@@ -57,6 +65,7 @@ export async function fetchOrderStatus(code: string): Promise<{
   fulfillment_status: string;
   total_amount: number;
   created_at: string;
+  tracking_code: string | null;
 } | null> {
   const { data, error } = await supabase.rpc("get_order_status", { p_code: code });
   if (error) throw error;
@@ -66,6 +75,7 @@ export async function fetchOrderStatus(code: string): Promise<{
     fulfillment_status: string;
     total_amount: number;
     created_at: string;
+    tracking_code: string | null;
   } | null) ?? null;
 }
 
@@ -89,18 +99,41 @@ export async function confirmOrderPayment(orderId: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Avança (ou volta) o status de embalagem de um pedido do site. */
+/** Avança (ou volta) o status de embalagem de um pedido do site. Registra quem marcou, com data e hora. */
 export async function setOrderFulfillmentStatus(
   orderId: string,
   status: "a_embalar" | "embalado" | "enviado",
+  by: UpdatedBy,
 ): Promise<void> {
   const now = new Date().toISOString();
   const { error } = await supabase
     .from("orders")
     .update({
       fulfillment_status: status,
+      updated_by: by.id,
+      updated_by_name: by.name,
+      updated_at: now,
       ...(status === "embalado" ? { packed_at: now } : {}),
       ...(status === "enviado" ? { shipped_at: now } : {}),
+    })
+    .eq("id", orderId);
+  if (error) throw error;
+}
+
+/** Salva o código de rastreio de um pedido do site (código vazio limpa o campo). Registra quem salvou, com data e hora. */
+export async function setOrderTrackingCode(
+  orderId: string,
+  code: string,
+  by: UpdatedBy,
+): Promise<void> {
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("orders")
+    .update({
+      tracking_code: code.trim() === "" ? null : code.trim().toUpperCase(),
+      updated_by: by.id,
+      updated_by_name: by.name,
+      updated_at: now,
     })
     .eq("id", orderId);
   if (error) throw error;
