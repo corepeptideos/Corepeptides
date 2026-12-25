@@ -29,7 +29,7 @@ import type { StaffProfile } from "@/hooks/use-staff-session";
  * Regra de segurança: só pedidos com pagamento confirmado entram na
  * embalagem. Um pedido "Aguardando Pix" nunca é embalado nem enviado —
  * é por isso que o botão de confirmar pagamento fica aqui (e na
- * Embalagem): antes de marcar como pago, confira o Pix no extrato.
+ * Embalagem): antes de marcar como pago, confira o pagamento no extrato.
  * Quando a Vizzo entrar, a confirmação passa a ser automática.
  */
 
@@ -61,7 +61,7 @@ function OrdersPage() {
     <AdminShell
       adminOnly
       title="Pedidos do site"
-      description="Pedidos feitos no checkout com Pix, com os dados do cliente e o status do pagamento e da entrega."
+      description="Pedidos feitos no checkout com Pix ou cartão, com os dados do cliente e o status do pagamento e da entrega."
     >
       {(profile) => <OrdersList profile={profile} />}
     </AdminShell>
@@ -176,7 +176,7 @@ function OrdersList({ profile }: { profile: StaffProfile }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard tone="gold" label="Pendente" value={String(counts.pendente)} hint="Aguardando confirmação do Pix" />
+        <StatCard tone="gold" label="Pendente" value={String(counts.pendente)} hint="Aguardando confirmação do pagamento" />
         <StatCard label="Pago" value={String(counts.pago)} hint="Pagamento confirmado, em embalagem" />
         <StatCard label="Concluído" value={String(counts.concluido)} hint="Pedido enviado" />
       </div>
@@ -233,7 +233,7 @@ function OrdersList({ profile }: { profile: StaffProfile }) {
       </Panel>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Antes de marcar um pedido como pago, confira o Pix no extrato da conta — só pedidos pagos entram na
+        Antes de marcar um pedido como pago, confira o pagamento no extrato da conta — só pedidos pagos entram na
         embalagem. Pedidos pendentes não são embalados nem enviados. Quando a Vizzo entrar, o pagamento será
         confirmado automaticamente e o pedido cairá na embalagem sozinho.
       </p>
